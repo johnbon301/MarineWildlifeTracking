@@ -24,7 +24,7 @@ open an issue and fix the file. Don't just ignore it.
 
 | Member | Primary area | Owns these gates (see Definition of Done) |
 |---|---|---|
-| Jonathan | Tests | Test coverage and the test job (#4) |
+| Jonathan | Tests | CI test job runs on every PR. |
 | Alex | Repository checks | Branch rules, required reviews, CI status, and dependency alerts (#1, #2, #5, #7) |
 | Cash | Tooling and partner contact | Formatting, lint, and checks for secrets and large files (#3, #6) |
 | Conner | Documentation | Documentation review, including changes to setup and usage (#8) |
@@ -185,5 +185,3 @@ Fix off-by-one in bbox scaling (#22)
 Be respectful, give constructive feedback, and assume good intent. Report
 problems to the team.
 
-Be respectful, give constructive feedback, and assume good intent. Report
-problems to the team.
