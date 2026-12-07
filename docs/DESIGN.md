@@ -71,7 +71,7 @@ The model will serve as the primary object detection component of the system.
 
 The specific YOLO version and model configuration will be selected based on performance, accuracy, and computational requirements.
 
-### 3.2 Simulated Dataset Generation: Unreal Engine
+### 3.2 Simulated Dataset Generation: Unreal Engine (Deffered for now 12/1/26)
 
 The project will use Unreal Engine to develop simulated environments and generate synthetic datasets for training and evaluating the AI model.
 
@@ -97,7 +97,7 @@ Potential approaches include tracking algorithms that associate detections based
 
 ### 3.4 Compute Environment
 
-All model training and dataset processing runs in Google Colab notebooks, using a team member's paid Google AI subscription for GPU access.
+All model training and dataset processing runs in Google Colab notebooks, where one team member is using a paid Google AI subscription and other using the free access for GPU access.
 
 The team runs two training pipelines in Colab to compare how well each approach detects small sea otters:
 
@@ -206,7 +206,7 @@ The execution environment is Google Colab with a GPU runtime. The two pipeline n
 To reproduce an experiment you need to:
 
 1. Open the pipeline notebook from this repository in Colab.
-2. Connects to a GPU runtime.
+2. Connect to a GPU runtime.
 3. Downloads the dataset version from Roboflow, using the version recorded in the notebook.
 4. Runs all cells to train, evaluate on the held-out test set, and save the results.
 
@@ -216,13 +216,13 @@ The pipeline will be tested end-to-end using a small sample dataset before being
 
 The following decisions must be finalized or evaluated during development:
 
-- Which object detection architecture will provide the best performance?
+- Which object detection architecture will provide the best performance? **(Answered)**
 - Which tracking algorithm will be used?
-- What annotation format will the dataset use?
-- How will training, validation, and testing datasets be separated?
+- What annotation format will the dataset use? **(Answered)**
+- How will training, validation, and testing datasets be separated? **(Answered)**
 - What minimum detection accuracy is considered successful?
 - How will tracking accuracy be evaluated?
-- What computational resources will be required?
+- What computational resources will be required? **(Answered)**
 - How will the system handle false positives and false negatives?
 - How will the system handle occlusion and animals entering or leaving the frame?
 
