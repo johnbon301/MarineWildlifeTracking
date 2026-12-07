@@ -22,11 +22,11 @@ The system must identify sea otters in aerial photographs and drone video footag
 - FR-1.4: The system must provide a confidence score for each detection.
 - FR-1.5: The system should distinguish sea otters from visually similar objects and animals.
 
-**Acceptance criteria:** Given an annotated test dataset, the model must produce measurable detection results using precision, recall, and mean average precision (mAP). Performance targets will be established after evaluating the initial model.
+**Acceptance criteria:** Given an annotated test dataset, the model must produce measurable detection results using precision, recall, and mean average precision (mAP). Provisional targets are listed in Section 5 and will be finalized after evaluating the initial model.
 
 ### FR-2: Individual Sea Otter Tracking
 
-The system must track detected sea otters across consecutive video frames.
+The system should track detected sea otters across consecutive video frames.
 
 - FR-2.1: The system must assign tracking identifiers to detected sea otters.
 - FR-2.2: The system should maintain consistent identifiers as sea otters move through video footage.
@@ -79,14 +79,16 @@ The system must present analyzed information in a format understandable to its i
 
 **Acceptance criteria:** A user must be able to review processed footage and access a structured summary of detections, tracking information, and supported behavioral observations without needing to interpret raw model output.
 
-FR-6: Annotation Comparison
+### FR-6: Annotation Comparison
+
 The system must compare two sets of bounding-box annotations for the same images.
 
-FR-6.1: Load annotation files exported from Roboflow in COCO JSON format.
-FR-6.2: Count annotated boxes per class.
-FR-6.3: Convert COCO bounding boxes to YOLO format.
-FR-6.4: Measure agreement between annotation sets using intersection over union (IoU), precision, recall, and F1.
-Acceptance criteria: tests/test_annotations.py and tests/test_metrics.py pass in CI.
+- FR-6.1: Load annotation files exported from Roboflow in COCO JSON format.
+- FR-6.2: Count annotated boxes per class.
+- FR-6.3: Convert COCO bounding boxes to YOLO format.
+- FR-6.4: Measure agreement between annotation sets using intersection over union (IoU), precision, recall, and F1.
+
+**Acceptance criteria:** `tests/test_annotations.py` and `tests/test_metrics.py` pass in CI.
 
 ## 3. Non-Functional Requirements
 
@@ -112,7 +114,7 @@ Generated results should be understandable to researchers and government organiz
 
 ### NFR-6: Maintainability
 
-The software should use modular components so that detection, tracking, behavioral analysis, and reporting can be updated independently
+The software should use modular components so that detection, tracking, behavioral analysis, and reporting can be updated independently.
 
 ## 4. Constraints
 
@@ -127,3 +129,44 @@ A sea otter may occupy only a few pixels in an aerial image. Glare or partial oc
 The annotations available for a test dataset determine which results can be evaluated. Detection under FR-1 requires reference bounding boxes. Tracking under FR-2 requires identities linked across frames. Behavior classification under FR-3 requires human-labeled examples of the behaviors being evaluated.
 
 **Acceptance criteria:** Given a test dataset labeled only with sea otter bounding boxes, the evaluation report must include detection metrics and mark tracking and behavior classification as unevaluated on that dataset.
+
+### C-3: Private Partner Data
+
+The drone images and annotations belong to PNNL and are private. They cannot be stored in this repository, used in public CI, or shown in public demos unless PNNL approves that specific use (see `docs/RISK.md` R-7).
+
+**Acceptance criteria:** No partner image, annotation file, or model weights file is committed to the repository; CI runs only on synthetic or approved sample data.
+
+## 5. Success Metrics
+
+Detection targets are provisional. They will be finalized after the first baseline model and confirmed with PNNL.
+
+| Metric | Target | How it is measured |
+|---|---|---|
+| Detection recall (sea otter) | ≥ 0.80 | Held-out flight never used in training, IoU ≥ 0.5, at the chosen confidence threshold |
+| Detection precision (sea otter) | ≥ 0.80 | Same test set, IoU, and threshold as recall (matches the `docs/RISK.md` R-4 trigger) |
+| mAP50 (sea otter) | Reported for every run | Same held-out flight; used to compare the tiling and rescaling pipelines |
+| Human annotation agreement | Measured, no target | Two teammates label the same ~20 images; F1 between them from `marine_tracking/metrics.py`. Used as a realistic ceiling for model targets |
+| Inference reproducibility | Identical detections | Re-running the released weights on the same images with the same settings |
+| Training reproducibility | mAP50 within 2 percentage points | Retraining from the recorded config, seed, and Roboflow dataset version |
+| Pipeline usability | Runs end to end from `README.md` alone | Someone outside the team runs the notebook on sample data without help |
+
+Tracking (FR-2) and behavior (FR-3) metrics will be added if those requirements are confirmed in scope (see Open Questions).
+
+## 6. Non-Goals
+
+- Detecting, counting, or classifying species other than sea otters. Seals, birds, and watercraft may be labeled only to reduce false positives.
+- Identifying the same individual otter across different flights or days.
+- Population or density estimates. The system reports detections and counts per image; statistical survey analysis is left to researchers.
+- Real-time detection or running the model on the drone.
+- A hosted web application. Results are delivered as notebook outputs and files.
+- Collecting new drone footage. The project uses imagery provided by PNNL.
+
+## 7. Open Questions
+
+- Which of FR-2 through FR-5 (tracking, behavior, movement analysis, reporting) are in scope for the final release? To confirm with PNNL.
+- Should `poss otter` (possible otter) boxes count as sea otters during evaluation, be ignored, or be reviewed separately?
+- Is IoU ≥ 0.5 the right matching rule for otters only a few pixels wide, or should evaluation use a lower IoU or a center-distance rule?
+- Which flight will be held out as the test set, and does it represent the conditions PNNL cares about (glare, kelp, altitude)?
+- Is video footage with otter identities linked across frames available? Tracking cannot be evaluated without it (C-2).
+- Which images can be used in public CI, demos, or reports (C-3, R-7)?
+- Does synthetic imagery from Unreal Engine improve detection on real images enough to keep it in the plan?
